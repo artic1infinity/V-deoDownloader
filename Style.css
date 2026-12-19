@@ -1,0 +1,253 @@
+/* VideoDownloader — Liquid Glass
+   Compatível com o HTML original: header > .Logo, main > h1 + h2 + .card, footer.
+   Vidro só nas camadas que flutuam (header e .card); títulos ficam sobre o fundo. */
+
+:root {
+  color-scheme: dark light;
+
+  --acento: #c2410c;          /* só no botão principal */
+  --acento-claro: #c9460f;
+
+  --base: #0a1214;
+  --texto: #ffffff;
+  --texto-2: rgba(255, 255, 255, .88);
+  --campo: rgba(5, 12, 14, .52);
+  --placeholder: rgba(255, 255, 255, .66);
+  --borda-vidro: rgba(255, 255, 255, .30);
+  --vidro-fundo: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 55%, rgba(255,255,255,.10)), rgba(6, 14, 16, .38);
+  --realce: rgba(255, 255, 255, .55);
+  --sombra: 0 24px 60px -18px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .25);
+  --m1: rgba(18, 163, 154, .42);   /* verde-água */
+  --m2: rgba(255, 106, 61, .42);   /* coral */
+  --m3: rgba(255, 179, 71, .42);   /* âmbar */
+
+  --fonte: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --base: #eef4f2;
+    --texto: #0c1b1a;
+    --texto-2: rgba(12, 27, 26, .78);
+    --campo: rgba(255, 255, 255, .62);
+    --placeholder: rgba(12, 27, 26, .66);
+    --borda-vidro: rgba(255, 255, 255, .75);
+    --vidro-fundo: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.30) 55%, rgba(255,255,255,.50));
+    --realce: rgba(255, 255, 255, .95);
+    --sombra: 0 24px 50px -22px rgba(20, 60, 55, .35), 0 2px 6px rgba(20, 60, 55, .10);
+    --m1: rgba(18, 163, 154, .55);
+    --m2: rgba(255, 106, 61, .55);
+    --m3: rgba(255, 179, 71, .55);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  font-family: var(--fonte);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--base);
+}
+
+/* ---------- Fundo colorido que o vidro desfoca ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 40% at 18% 20%, var(--m1), transparent 70%),
+    radial-gradient(36% 36% at 85% 55%, var(--m2), transparent 70%),
+    radial-gradient(34% 34% at 40% 92%, var(--m3), transparent 70%);
+  filter: blur(40px);
+  animation: deriva 30s ease-in-out infinite alternate;
+}
+
+@keyframes deriva {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(4%, -3%) scale(1.08); }
+}
+
+/* ---------- Material: Liquid Glass (regular) ---------- */
+header,
+.card {
+  position: relative;
+  isolation: isolate;
+  background: var(--vidro-fundo);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) brightness(1.04);
+          backdrop-filter: blur(28px) saturate(1.6) brightness(1.04);
+  border: 1px solid var(--borda-vidro);
+  box-shadow:
+    var(--sombra),
+    inset 0 1.5px 0 var(--realce),
+    inset 0 -1px 0 rgba(255, 255, 255, .10),
+    inset 1px 0 0 rgba(255, 255, 255, .14),
+    inset 0 0 22px rgba(255, 255, 255, .07);
+}
+
+/* Reflexo diagonal na superfície */
+header::before,
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.10) 100%);
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- Cabeçalho ---------- */
+header {
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  width: min(calc(100% - 24px), 760px);
+  min-height: 56px;
+  margin: 12px auto 0;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+}
+
+.Logo { display: flex; align-items: center; gap: 10px; }
+.Logo img { display: block; width: 28px; height: 28px; border-radius: 8px; object-fit: contain; }
+.Logo h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+
+/* ---------- Conteúdo ---------- */
+main {
+  flex: 1;
+  width: min(100% - 32px, 640px);
+  margin: 0 auto;
+  padding: clamp(40px, 10vh, 96px) 0 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0 0 40px;
+  max-width: 34ch;
+  font-size: clamp(1.0625rem, 2.6vw, 1.25rem);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--texto-2);
+  text-wrap: pretty;
+}
+
+/* ---------- Card (vidro) ---------- */
+.card {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 32px;
+}
+
+/* No HTML o botão vem antes do campo; aqui o campo aparece primeiro */
+.LinkVideo { order: -1; flex: 1; }
+
+.LinkVideo input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  font: inherit;
+  color: var(--texto);
+  background: var(--campo);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .18);
+  outline: none;
+}
+
+.LinkVideo input::placeholder { color: var(--placeholder); opacity: 1; }
+
+.LinkVideo input:focus-visible,
+#BaixarVideo:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 3px;
+}
+
+#BaixarVideo {
+  min-height: 56px;
+  padding: 0 28px;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--acento-claro), var(--acento));
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 20px;
+  box-shadow:
+    0 10px 24px -10px rgba(194, 65, 12, .75),
+    inset 0 1.5px 0 rgba(255, 255, 255, .45),
+    inset 0 -1px 0 rgba(0, 0, 0, .12);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), filter .18s ease;
+}
+
+#BaixarVideo:hover { filter: brightness(1.06); }
+#BaixarVideo:active { transform: scale(.975); }
+
+footer {
+  padding: 20px 16px 28px;
+  text-align: center;
+  font-size: .8125rem;
+  color: var(--texto-2);
+}
+
+/* ---------- Telas largas: campo e botão lado a lado ---------- */
+@media (min-width: 640px) {
+  .card { flex-direction: row; align-items: center; padding: 24px; }
+}
+
+/* ---------- Acessibilidade e fallbacks ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header, .card { background: #16282a; }
+  @media (prefers-color-scheme: light) { header, .card { background: #f6faf9; } }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  header, .card { background: #16282a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  header::before, .card::before { display: none; }
+  body::before { opacity: .6; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: light) {
+  header, .card { background: #f6faf9; }
+}
+
+@media (prefers-contrast: more) {
+  header, .card { border-color: var(--texto); background: var(--base); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  header::before, .card::before { display: none; }
+  body::before { opacity: .4; }
+  .LinkVideo input { border-color: var(--texto); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  #BaixarVideo { transition: none; }
+  #BaixarVideo:active { transform: none; }
+}
