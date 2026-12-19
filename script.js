@@ -1,11 +1,13 @@
 const botao = document.querySelector("#BaixarVideo");
 const campo = document.querySelector(".LinkVideo input");
 
-botao.addEventListener("click", () => {
+const API = "https://videodownloader-sv5t.onrender.com";
+
+botao.addEventListener("click", async () => {
   const link = campo.value.trim();
 
   if (!link) {
-    alert("Cole o link do vídeo primeiro!");
+    alert("Cole um link primeiro!");
     return;
   }
 
@@ -23,8 +25,6 @@ botao.addEventListener("click", () => {
     return;
   }
 
-  const dominio = url.hostname.toLowerCase();
-
   const plataformas = [
     "youtube.com",
     "youtu.be",
@@ -32,6 +32,8 @@ botao.addEventListener("click", () => {
     "facebook.com",
     "tiktok.com"
   ];
+
+  const dominio = url.hostname.toLowerCase();
 
   const permitido = plataformas.some(site =>
     dominio === site || dominio.endsWith("." + site)
@@ -42,5 +44,34 @@ botao.addEventListener("click", () => {
     return;
   }
 
-  alert("Link reconhecido! Formato selecionado: MP3.");
+  botao.disabled = true;
+  botao.textContent = "Enviando...";
+
+  try {
+    const resposta = await fetch(`${API}/api/solicitar`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        link: link,
+        formato: "mp3"
+      })
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Erro na solicitação.");
+    }
+
+    alert(dados.mensagem);
+
+  } catch (erro) {
+    alert("Não foi possível conectar ao servidor: " + erro.message);
+
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Baixar MP3";
+  }
 });
